@@ -1,17 +1,25 @@
 /**
  * game.js
  * -------
- * Main entry point, game loop, and desktop/mobile input handling.
+ * Main entry point, game loop, meteors, collisions, score, lives, and Game Over.
  */
 
 import { createShip, updateShip, drawShip } from './ship.js';
 import { createLaserManager } from './laser.js';
+import { createMeteorManager } from './meteor.js';
+import { checkCollisions } from './collision.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
 const startScreen = document.getElementById('startScreen');
+const gameOverScreen = document.getElementById('gameOverScreen');
 const startBtn = document.getElementById('startBtn');
+const restartBtn = document.getElementById('restartBtn');
+const scoreValue = document.getElementById('scoreValue');
+const finalScoreValue = document.getElementById('finalScoreValue');
+const hearts = document.querySelectorAll('#livesContainer .heart');
+
 const btnLeft = document.getElementById('btnLeft');
 const btnRight = document.getElementById('btnRight');
 const btnShoot = document.getElementById('btnShoot');
@@ -31,7 +39,36 @@ const input = {
 
 const ship = createShip(canvas.width, canvas.height);
 const laserManager = createLaserManager();
+const meteorManager = createMeteorManager(canvas.width, canvas.height);
+
 let isPlaying = false;
+let score = 0;
+let lives = 3;
+let lastSpawnTime = 0;
+const SPAWN_INTERVAL_MS = 1400;
+
+function updateHUD() {
+  scoreValue.textContent = String(score);
+  hearts.forEach((heart, index) => {
+    heart.classList.toggle('lost', index >= lives);
+  });
+}
+
+function triggerGameOver() {
+  isPlaying = false;
+  finalScoreValue.textContent = String(score);
+  gameOverScreen.classList.remove('hidden');
+}
+
+function resetGame() {
+  score = 0;
+  lives = 3;
+  ship.x = canvas.width / 2;
+  laserManager.lasers.length = 0;
+  meteorManager.reset();
+  lastSpawnTime = performance.now();
+  updateHUD();
+}
 
 function drawBackground() {
   ctx.fillStyle = '#050811';
@@ -50,7 +87,6 @@ function fireLaser() {
   laserManager.shoot(ship.x, ship.y - ship.height / 2);
 }
 
-// Keyboard controls
 window.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
     input.left = true;
@@ -73,7 +109,6 @@ window.addEventListener('keyup', (e) => {
   }
 });
 
-// Mobile touch & pointer controls
 function bindHoldButton(element, key) {
   const start = (e) => {
     e.preventDefault();
@@ -103,34 +138,68 @@ btnShoot.addEventListener('pointerup', (e) => {
   input.shoot = false;
 });
 
-// Tap canvas to shoot on mobile/desktop
 canvas.addEventListener('pointerdown', () => {
   fireLaser();
 });
 
-function gameLoop() {
+function gameLoop(timestamp) {
   if (!isPlaying) return;
 
   if (input.shoot) {
     fireLaser();
   }
 
+  if (timestamp - lastSpawnTime >= SPAWN_INTERVAL_MS) {
+    meteorManager.spawn();
+    lastSpawnTime = timestamp;
+  }
+
   updateShip(ship, input, canvas.width);
   laserManager.update();
+  meteorManager.update();
+
+  checkCollisions({
+    ship,
+    lasers: laserManager.lasers,
+    meteors: meteorManager.meteors,
+    onLaserHitMeteor: (laserIndex, meteorIndex) => {
+      laserManager.lasers.splice(laserIndex, 1);
+      score += meteorManager.hitMeteor(meteorIndex);
+      updateHUD();
+    },
+    onMeteorHitShip: (meteorIndex) => {
+      meteorManager.meteors.splice(meteorIndex, 1);
+      lives -= 1;
+      updateHUD();
+      if (lives <= 0) {
+        triggerGameOver();
+      }
+    },
+  });
 
   drawBackground();
   laserManager.draw(ctx);
+  meteorManager.draw(ctx);
   drawShip(ctx, ship);
 
-  requestAnimationFrame(gameLoop);
+  if (isPlaying) {
+    requestAnimationFrame(gameLoop);
+  }
 }
 
 startBtn.addEventListener('click', () => {
   startScreen.classList.add('hidden');
+  resetGame();
   isPlaying = true;
   requestAnimationFrame(gameLoop);
 });
 
-// Initial render behind Start screen
+restartBtn.addEventListener('click', () => {
+  gameOverScreen.classList.add('hidden');
+  resetGame();
+  isPlaying = true;
+  requestAnimationFrame(gameLoop);
+});
+
 drawBackground();
 drawShip(ctx, ship);
