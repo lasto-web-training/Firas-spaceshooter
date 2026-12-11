@@ -9,11 +9,19 @@ export function createLaserManager() {
   const LASER_WIDTH = 4;
   const LASER_HEIGHT = 18;
   const LASER_SPEED = 9;
+  const COOLDOWN_MS = 300;
+  let lastShotTime = 0;
 
   return {
     lasers,
 
     shoot(x, y) {
+      const now = performance.now();
+      if (now - lastShotTime < COOLDOWN_MS) {
+        return;
+      }
+      lastShotTime = now;
+
       lasers.push({
         x: x - LASER_WIDTH / 2,
         y: y - LASER_HEIGHT,
