@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Space Shooter</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="game-container">
+    <header class="hud">
+      <div class="hud-score">
+        SCORE: <span id="scoreValue">0</span>
+      </div>
+      <div class="hud-lives" id="livesContainer" aria-label="Lives">
+        <span class="heart" aria-hidden="true">❤️</span>
+        <span class="heart" aria-hidden="true">❤️</span>
+        <span class="heart" aria-hidden="true">❤️</span>
+      </div>
+    </header>
+
+    <main class="canvas-wrapper">
+      <canvas id="gameCanvas" width="800" height="600"></canvas>
+
+      <div id="startScreen" class="overlay">
+        <h1 class="game-title">SPACE SHOOTER</h1>
+        <p class="game-subtitle">Use ← → or A / D to move • Space or Tap to shoot</p>
+        <button id="startBtn" class="btn btn-primary">Start Game</button>
+      </div>
+    </main>
+
+    <footer class="mobile-controls" id="mobileControls">
+      <div class="move-controls">
+        <button id="btnLeft" class="btn-control" aria-label="Move Left">◀</button>
+        <button id="btnRight" class="btn-control" aria-label="Move Right">▶</button>
+      </div>
+      <button id="btnShoot" class="btn-control btn-shoot" aria-label="Shoot">FIRE</button>
+    </footer>
+  </div>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>
