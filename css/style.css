@@ -78,7 +78,8 @@ body {
 .overlay {
   position: absolute;
   inset: 0;
-  background: rgba(5, 8, 17, 0.78);
+  background: radial-gradient(circle at center, rgba(14, 165, 233, 0.14), rgba(5, 8, 17, 0.88) 70%);
+  backdrop-filter: blur(4px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -86,6 +87,17 @@ body {
   gap: 16px;
   text-align: center;
   padding: 20px;
+}
+
+.mission-badge {
+  padding: 4px 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #7dd3fc;
+  background: rgba(14, 165, 233, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 999px;
 }
 
 .overlay.hidden {
@@ -113,28 +125,43 @@ body {
 }
 
 .btn {
-  padding: 12px 28px;
-  font-size: 1rem;
+  padding: 13px 34px;
+  font-size: 1.05rem;
   font-weight: 700;
+  letter-spacing: 0.6px;
   border: none;
-  border-radius: 6px;
+  border-radius: 999px;
   cursor: pointer;
-  transition: transform 0.1s ease, background-color 0.2s ease;
+  touch-action: manipulation;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 .btn-primary {
-  background-color: #0ea5e9;
-  color: #050811;
-  box-shadow: 0 0 14px rgba(14, 165, 233, 0.5);
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+  color: #030712;
+  border: 1px solid rgba(186, 230, 253, 0.55);
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  animation: startPulse 2.2s infinite ease-in-out;
 }
 
 .btn-primary:hover {
-  background-color: #38bdf8;
-  transform: translateY(-1px);
+  filter: brightness(1.1);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 0 30px rgba(56, 189, 248, 0.78);
 }
 
 .btn-primary:active {
-  transform: translateY(1px);
+  transform: translateY(1px) scale(0.99);
+}
+
+@keyframes startPulse {
+  0%, 100% { box-shadow: 0 0 18px rgba(56, 189, 248, 0.48); }
+  50% { box-shadow: 0 0 30px rgba(56, 189, 248, 0.8); }
+}
+
+@media (max-width: 600px) {
+  .game-title { font-size: 1.85rem; }
+  .btn { padding: 11px 26px; font-size: 0.95rem; }
 }
 
 .mobile-controls {
