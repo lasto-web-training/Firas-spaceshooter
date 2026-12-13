@@ -205,3 +205,36 @@ body {
 .btn-shoot:active {
   background: #047857;
 }
+
+.debug-panel {
+  width: 100%;
+  max-width: 800px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
+.debug-title {
+  font-weight: 700;
+  color: #38bdf8;
+  margin-bottom: 6px;
+  letter-spacing: 0.05em;
+}
+
+.debug-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 4px 14px;
+}
+
+.debug-grid strong {
+  color: #34d399;
+}
+
+.debug-grid strong.has-error {
+  color: #f87171;
+}

@@ -16,10 +16,14 @@ export function createShip(canvasWidth, canvasHeight) {
 
 export function updateShip(ship, input, canvasWidth) {
   if (input.left) {
+    input.targetX = null;
     ship.x -= ship.speed;
-  }
-  if (input.right) {
+  } else if (input.right) {
+    input.targetX = null;
     ship.x += ship.speed;
+  } else if (typeof input.targetX === 'number') {
+    const diff = input.targetX - ship.x;
+    ship.x += Math.abs(diff) < 0.5 ? diff : diff * 0.28;
   }
 
   const halfWidth = ship.width / 2;

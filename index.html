@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Space Shooter</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=20261213-3" />
 </head>
 <body>
   <div class="game-container">
@@ -25,7 +25,7 @@
       <div id="startScreen" class="overlay">
         <span class="mission-badge">MISSION READY</span>
         <h1 class="game-title">SPACE SHOOTER</h1>
-        <p class="game-subtitle">Use ← → or A / D to move • Space or Tap to shoot</p>
+        <p class="game-subtitle">Use ← →, A / D, or Mouse • Space or Click to shoot</p>
         <button id="startBtn" class="btn btn-primary">▶ Start Game</button>
       </div>
 
@@ -36,6 +36,20 @@
       </div>
     </main>
 
+    <section id="debugPanel" class="debug-panel" aria-label="Mouse Controls Debug Panel">
+      <div class="debug-title">MOUSE DEBUG PANEL (TEMPORARY)</div>
+      <div class="debug-grid">
+        <div>Game Status: <strong id="dbgStatus">Waiting</strong></div>
+        <div>Mouse X Position: <strong id="dbgMouseX">-</strong></div>
+        <div>Canvas X Position: <strong id="dbgCanvasX">-</strong></div>
+        <div>Spaceship X Position: <strong id="dbgShipX">400.0</strong></div>
+        <div>Mouse Left Click Status: <strong id="dbgClick">Released</strong></div>
+        <div>Mouse Event Detected: <strong id="dbgEvent">None</strong></div>
+        <div>Laser Count: <strong id="dbgLasers">0</strong></div>
+        <div>JavaScript Errors: <strong id="dbgErrors">None</strong></div>
+      </div>
+    </section>
+
     <footer class="mobile-controls" id="mobileControls">
       <div class="move-controls">
         <button id="btnLeft" class="btn-control" aria-label="Move Left">◀</button>
@@ -45,6 +59,6 @@
     </footer>
   </div>
 
-  <script type="module" src="js/game.js"></script>
+  <script type="module" src="js/game.js?v=20261213-3"></script>
 </body>
 </html>
