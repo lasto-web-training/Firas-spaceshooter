@@ -4,8 +4,8 @@
  * Main entry point, game loop, meteors, collisions, score, lives, and Game Over.
  */
 
-import { createShip, updateShip, drawShip } from './ship.js';
-import { createLaserManager } from './laser.js';
+import { createShip, updateShip, drawShip } from './ship.js?v=20261213-3';
+import { createLaserManager } from './laser.js?v=20261213-3';
 import { createMeteorManager } from './meteor.js';
 import { checkCollisions } from './collision.js';
 
@@ -24,6 +24,47 @@ const btnLeft = document.getElementById('btnLeft');
 const btnRight = document.getElementById('btnRight');
 const btnShoot = document.getElementById('btnShoot');
 
+const dbgStatus = document.getElementById('dbgStatus');
+const dbgMouseX = document.getElementById('dbgMouseX');
+const dbgCanvasX = document.getElementById('dbgCanvasX');
+const dbgShipX = document.getElementById('dbgShipX');
+const dbgClick = document.getElementById('dbgClick');
+const dbgEvent = document.getElementById('dbgEvent');
+const dbgLasers = document.getElementById('dbgLasers');
+const dbgErrors = document.getElementById('dbgErrors');
+
+const debugState = {
+  status: 'Waiting',
+  mouseX: '-',
+  canvasX: '-',
+  leftClick: 'Released',
+  lastEvent: 'None',
+  error: 'None',
+};
+
+function updateDebugPanel() {
+  if (!dbgStatus) return;
+  dbgStatus.textContent = debugState.status;
+  dbgMouseX.textContent = debugState.mouseX;
+  dbgCanvasX.textContent = debugState.canvasX;
+  dbgShipX.textContent = ship.x.toFixed(1);
+  dbgClick.textContent = debugState.leftClick;
+  dbgEvent.textContent = debugState.lastEvent;
+  dbgLasers.textContent = String(laserManager.lasers.length);
+  dbgErrors.textContent = debugState.error;
+  dbgErrors.classList.toggle('has-error', debugState.error !== 'None');
+}
+
+window.addEventListener('error', (e) => {
+  debugState.error = e.message || 'Runtime error';
+  updateDebugPanel();
+});
+
+window.addEventListener('unhandledrejection', (e) => {
+  debugState.error = (e.reason && e.reason.message) || String(e.reason || 'Promise rejection');
+  updateDebugPanel();
+});
+
 const stars = Array.from({ length: 70 }, () => ({
   x: Math.random() * canvas.width,
   y: Math.random() * canvas.height,
@@ -35,6 +76,7 @@ const input = {
   left: false,
   right: false,
   shoot: false,
+  targetX: null,
 };
 
 const ship = createShip(canvas.width, canvas.height);
@@ -56,18 +98,31 @@ function updateHUD() {
 
 function triggerGameOver() {
   isPlaying = false;
+  debugState.status = 'Game Over';
+  debugState.leftClick = 'Released';
+  input.left = false;
+  input.right = false;
+  input.shoot = false;
+  input.targetX = null;
   finalScoreValue.textContent = String(score);
   gameOverScreen.classList.remove('hidden');
+  updateDebugPanel();
 }
 
 function resetGame() {
   score = 0;
   lives = 3;
+  debugState.leftClick = 'Released';
+  input.left = false;
+  input.right = false;
+  input.shoot = false;
+  input.targetX = null;
   ship.x = canvas.width / 2;
   laserManager.lasers.length = 0;
   meteorManager.reset();
   lastSpawnTime = performance.now();
   updateHUD();
+  updateDebugPanel();
 }
 
 function drawBackground() {
@@ -138,8 +193,75 @@ btnShoot.addEventListener('pointerup', (e) => {
   input.shoot = false;
 });
 
-canvas.addEventListener('pointerdown', () => {
+function getCanvasXFromClientX(clientX) {
+  const rect = canvas.getBoundingClientRect();
+  const innerWidth = canvas.clientWidth || rect.width;
+  if (innerWidth <= 0) return null;
+  const rawX = ((clientX - rect.left - canvas.clientLeft) / innerWidth) * canvas.width;
+  return Math.max(0, Math.min(canvas.width, rawX));
+}
+
+window.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'touch') return;
+  const canvasX = getCanvasXFromClientX(e.clientX);
+  debugState.mouseX = `${Math.round(e.clientX)}px`;
+  debugState.canvasX = canvasX !== null ? `${canvasX.toFixed(1)}px` : '-';
+  debugState.lastEvent = `pointermove (${e.pointerType || 'mouse'})`;
+
+  if (isPlaying && canvasX !== null) {
+    input.targetX = canvasX;
+  }
+  updateDebugPanel();
+});
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'touch') {
+    if (isPlaying) fireLaser();
+    return;
+  }
+  if (e.button !== 0) return;
+
+  const canvasX = getCanvasXFromClientX(e.clientX);
+  debugState.mouseX = `${Math.round(e.clientX)}px`;
+  debugState.canvasX = canvasX !== null ? `${canvasX.toFixed(1)}px` : '-';
+  debugState.lastEvent = 'pointerdown (left)';
+
+  if (!isPlaying) {
+    updateDebugPanel();
+    return;
+  }
+
+  if (canvasX !== null) {
+    input.targetX = canvasX;
+  }
+  input.shoot = true;
+  debugState.leftClick = 'Pressed';
   fireLaser();
+  updateDebugPanel();
+});
+
+function stopMouseShoot(eventLabel) {
+  input.shoot = false;
+  debugState.leftClick = 'Released';
+  debugState.lastEvent = eventLabel;
+  updateDebugPanel();
+}
+
+window.addEventListener('pointerup', (e) => {
+  if (e.pointerType === 'touch') return;
+  if (e.button === 0 || input.shoot) {
+    stopMouseShoot('pointerup (left)');
+  }
+});
+
+window.addEventListener('pointercancel', () => {
+  stopMouseShoot('pointercancel');
+});
+
+window.addEventListener('blur', () => {
+  input.left = false;
+  input.right = false;
+  stopMouseShoot('window blur');
 });
 
 function gameLoop(timestamp) {
@@ -181,25 +303,33 @@ function gameLoop(timestamp) {
   laserManager.draw(ctx);
   meteorManager.draw(ctx);
   drawShip(ctx, ship);
+  updateDebugPanel();
 
   if (isPlaying) {
     requestAnimationFrame(gameLoop);
   }
 }
 
-startBtn.addEventListener('click', () => {
+startBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
   startScreen.classList.add('hidden');
   resetGame();
   isPlaying = true;
+  debugState.status = 'Playing';
+  updateDebugPanel();
   requestAnimationFrame(gameLoop);
 });
 
-restartBtn.addEventListener('click', () => {
+restartBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
   gameOverScreen.classList.add('hidden');
   resetGame();
   isPlaying = true;
+  debugState.status = 'Playing';
+  updateDebugPanel();
   requestAnimationFrame(gameLoop);
 });
 
 drawBackground();
 drawShip(ctx, ship);
+updateDebugPanel();
