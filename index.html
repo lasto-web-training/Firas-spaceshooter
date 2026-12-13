@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Space Shooter</title>
-  <link rel="stylesheet" href="css/style.css?v=20261213-3" />
+  <link rel="stylesheet" href="css/style.css?v=20261213-7" />
 </head>
 <body>
   <div class="game-container">
@@ -12,10 +12,19 @@
       <div class="hud-score">
         SCORE: <span id="scoreValue">0</span>
       </div>
+      <div class="hud-power" id="powerBox">
+        <div class="power-header">
+          <span id="powerBadge" class="power-badge">POWER</span>
+          <span id="powerProgressText" class="power-text">0/5</span>
+        </div>
+        <div class="power-bar">
+          <div id="powerBarFill" class="power-bar-fill"></div>
+        </div>
+      </div>
       <div class="hud-lives" id="livesContainer" aria-label="Lives">
-        <span class="heart" aria-hidden="true">❤️</span>
-        <span class="heart" aria-hidden="true">❤️</span>
-        <span class="heart" aria-hidden="true">❤️</span>
+        <span class="heart" aria-hidden="true">♥</span>
+        <span class="heart" aria-hidden="true">♥</span>
+        <span class="heart" aria-hidden="true">♥</span>
       </div>
     </header>
 
@@ -59,6 +68,6 @@
     </footer>
   </div>
 
-  <script type="module" src="js/game.js?v=20261213-3"></script>
+  <script type="module" src="js/game.js?v=20261213-7"></script>
 </body>
 </html>

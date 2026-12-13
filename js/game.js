@@ -4,10 +4,11 @@
  * Main entry point, game loop, meteors, collisions, score, lives, and Game Over.
  */
 
-import { createShip, updateShip, drawShip } from './ship.js?v=20261213-3';
-import { createLaserManager } from './laser.js?v=20261213-3';
-import { createMeteorManager } from './meteor.js';
-import { checkCollisions } from './collision.js';
+import { createShip, updateShip, drawShip } from './ship.js?v=20261213-7';
+import { createLaserManager } from './laser.js?v=20261213-7';
+import { createMeteorManager } from './meteor.js?v=20261213-7';
+import { checkCollisions } from './collision.js?v=20261213-7';
+import { createEffectsManager } from './effects.js?v=20261213-7';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -18,6 +19,9 @@ const startBtn = document.getElementById('startBtn');
 const restartBtn = document.getElementById('restartBtn');
 const scoreValue = document.getElementById('scoreValue');
 const finalScoreValue = document.getElementById('finalScoreValue');
+const powerBadge = document.getElementById('powerBadge');
+const powerProgressText = document.getElementById('powerProgressText');
+const powerBarFill = document.getElementById('powerBarFill');
 const hearts = document.querySelectorAll('#livesContainer .heart');
 
 const btnLeft = document.getElementById('btnLeft');
@@ -82,15 +86,35 @@ const input = {
 const ship = createShip(canvas.width, canvas.height);
 const laserManager = createLaserManager();
 const meteorManager = createMeteorManager(canvas.width, canvas.height);
+const effects = createEffectsManager();
+
+const POWER_KILLS_REQUIRED = 5;
+const POWER_DURATION_MS = 10000;
 
 let isPlaying = false;
 let score = 0;
 let lives = 3;
+let powerKills = 0;
+let powerActive = false;
+let powerRemainingMs = 0;
+let lastFrameTime = 0;
 let lastSpawnTime = 0;
 const SPAWN_INTERVAL_MS = 1400;
 
 function updateHUD() {
   scoreValue.textContent = String(score);
+  if (powerBadge && powerProgressText && powerBarFill) {
+    powerBadge.textContent = powerActive ? 'POWER ACTIVE' : 'POWER';
+    powerBadge.classList.toggle('active', powerActive);
+    if (powerActive) {
+      const secLeft = (Math.max(0, powerRemainingMs) / 1000).toFixed(1);
+      powerProgressText.textContent = `${secLeft}s`;
+      powerBarFill.style.width = `${Math.max(0, Math.min(100, (powerRemainingMs / POWER_DURATION_MS) * 100))}%`;
+    } else {
+      powerProgressText.textContent = `${powerKills}/${POWER_KILLS_REQUIRED}`;
+      powerBarFill.style.width = `${Math.max(0, Math.min(100, (powerKills / POWER_KILLS_REQUIRED) * 100))}%`;
+    }
+  }
   hearts.forEach((heart, index) => {
     heart.classList.toggle('lost', index >= lives);
   });
@@ -112,6 +136,10 @@ function triggerGameOver() {
 function resetGame() {
   score = 0;
   lives = 3;
+  powerKills = 0;
+  powerActive = false;
+  powerRemainingMs = 0;
+  lastFrameTime = performance.now();
   debugState.leftClick = 'Released';
   input.left = false;
   input.right = false;
@@ -120,6 +148,7 @@ function resetGame() {
   ship.x = canvas.width / 2;
   laserManager.lasers.length = 0;
   meteorManager.reset();
+  effects.reset();
   lastSpawnTime = performance.now();
   updateHUD();
   updateDebugPanel();
@@ -139,7 +168,10 @@ function drawBackground() {
 
 function fireLaser() {
   if (!isPlaying) return;
-  laserManager.shoot(ship.x, ship.y - ship.height / 2);
+  laserManager.shoot(ship.x, ship.y - ship.height / 2, {
+    triple: powerActive,
+    powered: powerActive,
+  });
 }
 
 window.addEventListener('keydown', (e) => {
@@ -267,6 +299,21 @@ window.addEventListener('blur', () => {
 function gameLoop(timestamp) {
   if (!isPlaying) return;
 
+  const dtMs = lastFrameTime > 0 ? Math.min(100, Math.max(0, timestamp - lastFrameTime)) : 16.67;
+  lastFrameTime = timestamp;
+
+  if (powerActive) {
+    powerRemainingMs -= dtMs;
+    if (Math.random() < 0.45) {
+      effects.spawnElectricSpark(ship.x, ship.y);
+    }
+    if (powerRemainingMs <= 0) {
+      powerActive = false;
+      powerRemainingMs = 0;
+      powerKills = 0;
+    }
+  }
+
   if (input.shoot) {
     fireLaser();
   }
@@ -279,19 +326,36 @@ function gameLoop(timestamp) {
   updateShip(ship, input, canvas.width);
   laserManager.update();
   meteorManager.update();
+  effects.update(dtMs);
 
   checkCollisions({
     ship,
     lasers: laserManager.lasers,
     meteors: meteorManager.meteors,
     onLaserHitMeteor: (laserIndex, meteorIndex) => {
+      const target = meteorManager.meteors[meteorIndex];
+      const hitX = target ? target.x : ship.x;
+      const hitY = target ? target.y : ship.y;
+      const hitSize = target ? target.size : 'small';
       laserManager.lasers.splice(laserIndex, 1);
       score += meteorManager.hitMeteor(meteorIndex);
+      effects.spawnExplosion(hitX, hitY, hitSize);
+
+      if (!powerActive) {
+        powerKills += 1;
+        if (powerKills >= POWER_KILLS_REQUIRED) {
+          powerKills = POWER_KILLS_REQUIRED;
+          powerActive = true;
+          powerRemainingMs = POWER_DURATION_MS;
+          effects.showBanner('POWER ACTIVE!', '#38bdf8', 1800);
+        }
+      }
       updateHUD();
     },
     onMeteorHitShip: (meteorIndex) => {
       meteorManager.meteors.splice(meteorIndex, 1);
       lives -= 1;
+      effects.spawnExplosion(ship.x, ship.y, 'large');
       updateHUD();
       if (lives <= 0) {
         triggerGameOver();
@@ -302,7 +366,9 @@ function gameLoop(timestamp) {
   drawBackground();
   laserManager.draw(ctx);
   meteorManager.draw(ctx);
-  drawShip(ctx, ship);
+  drawShip(ctx, ship, powerActive);
+  effects.draw(ctx, canvas.width);
+  updateHUD();
   updateDebugPanel();
 
   if (isPlaying) {
