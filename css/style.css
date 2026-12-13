@@ -12,7 +12,8 @@ body {
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -42,19 +43,142 @@ body {
   letter-spacing: 1px;
 }
 
+.hud-score-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .hud-score {
   color: #38bdf8;
+  transition: transform 0.15s ease;
+}
+
+.hud-score.score-pop {
+  transform: scale(1.08);
+  color: #7dd3fc;
+}
+
+.hud-high-score {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.new-high-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #030712;
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
+  animation: newHighPulse 0.9s infinite alternate ease-in-out;
+}
+
+.new-high-badge.hidden {
+  display: none;
+}
+
+@keyframes newHighPulse {
+  from { transform: scale(1); box-shadow: 0 0 8px rgba(251, 191, 36, 0.6); }
+  to { transform: scale(1.08); box-shadow: 0 0 18px rgba(251, 191, 36, 1); }
+}
+
+.hud-combo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 130px;
+  gap: 4px;
+}
+
+.combo-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.combo-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #1e293b;
+  color: #94a3b8;
+  font-weight: 800;
+  transition: all 0.15s ease;
+}
+
+.combo-badge.active {
+  background: linear-gradient(135deg, #fbbf24, #f97316);
+  color: #030712;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.75);
+}
+
+.combo-hits {
+  font-size: 0.75rem;
+  color: #cbd5e1;
+}
+
+.combo-bar {
+  width: 100%;
+  height: 6px;
+  background: #1e293b;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.combo-bar-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #fbbf24);
+  transition: width 0.05s linear;
+}
+
+.game-over-stats {
+  width: 100%;
+  max-width: 320px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.92rem;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #94a3b8;
+}
+
+.stat-row strong {
+  color: #38bdf8;
+  font-size: 1rem;
 }
 
 .hud-lives {
   display: flex;
-  gap: 6px;
-  font-size: 1.25rem;
+  gap: 8px;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.heart {
+  color: #f43f5e;
+  text-shadow: 0 0 10px rgba(244, 63, 94, 0.65);
+  transition: opacity 0.2s ease, color 0.2s ease;
 }
 
 .heart.lost {
-  opacity: 0.2;
-  filter: grayscale(100%);
+  color: #334155;
+  opacity: 0.45;
+  text-shadow: none;
 }
 
 .canvas-wrapper {

@@ -4,18 +4,33 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Space Shooter</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=20261213-6" />
 </head>
 <body>
   <div class="game-container">
     <header class="hud">
-      <div class="hud-score">
-        SCORE: <span id="scoreValue">0</span>
+      <div class="hud-score-group">
+        <div class="hud-score">
+          SCORE: <span id="scoreValue">0</span>
+        </div>
+        <div class="hud-high-score">
+          BEST: <span id="highScoreValue">0</span>
+          <span id="newHighBadge" class="new-high-badge hidden">NEW HIGH SCORE!</span>
+        </div>
+      </div>
+      <div class="hud-combo" id="comboBox">
+        <div class="combo-header">
+          <span id="comboBadge" class="combo-badge">x1</span>
+          <span id="comboHits" class="combo-hits">0 HITS</span>
+        </div>
+        <div class="combo-bar">
+          <div id="comboBarFill" class="combo-bar-fill"></div>
+        </div>
       </div>
       <div class="hud-lives" id="livesContainer" aria-label="Lives">
-        <span class="heart" aria-hidden="true">❤️</span>
-        <span class="heart" aria-hidden="true">❤️</span>
-        <span class="heart" aria-hidden="true">❤️</span>
+        <span class="heart" aria-hidden="true">♥</span>
+        <span class="heart" aria-hidden="true">♥</span>
+        <span class="heart" aria-hidden="true">♥</span>
       </div>
     </header>
 
@@ -31,7 +46,13 @@
 
       <div id="gameOverScreen" class="overlay hidden">
         <h2 class="game-over-title">GAME OVER</h2>
-        <p class="final-score">Final Score: <span id="finalScoreValue">0</span></p>
+        <div class="game-over-stats">
+          <div class="stat-row"><span>Final Score</span><strong id="finalScoreValue">0</strong></div>
+          <div class="stat-row"><span>High Score</span><strong id="finalHighScoreValue">0</strong></div>
+          <div class="stat-row"><span>Meteors Destroyed</span><strong id="finalMeteorsValue">0</strong></div>
+          <div class="stat-row"><span>Highest Combo</span><strong id="finalBestComboValue">0</strong></div>
+          <div class="stat-row"><span>Survival Time</span><strong id="finalTimeValue">00:00</strong></div>
+        </div>
         <button id="restartBtn" class="btn btn-primary">Restart</button>
       </div>
     </main>
@@ -45,6 +66,6 @@
     </footer>
   </div>
 
-  <script type="module" src="js/game.js"></script>
+  <script type="module" src="js/game.js?v=20261213-6"></script>
 </body>
 </html>

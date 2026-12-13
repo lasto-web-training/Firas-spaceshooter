@@ -21,9 +21,12 @@ export function checkCollisions({
 }) {
   for (let i = lasers.length - 1; i >= 0; i--) {
     const l = lasers[i];
+    if (!l || l.consumed) continue;
     for (let j = meteors.length - 1; j >= 0; j--) {
       const m = meteors[j];
+      if (!m || m.destroyed) continue;
       if (circleRectCollides(m.x, m.y, m.radius, l.x, l.y, l.width, l.height)) {
+        l.consumed = true;
         onLaserHitMeteor(i, j);
         break;
       }
@@ -34,6 +37,7 @@ export function checkCollisions({
   const shipRy = ship.y - ship.height / 2;
   for (let j = meteors.length - 1; j >= 0; j--) {
     const m = meteors[j];
+    if (!m || m.destroyed) continue;
     if (circleRectCollides(m.x, m.y, m.radius, shipRx, shipRy, ship.width, ship.height)) {
       onMeteorHitShip(j);
     }
